@@ -252,6 +252,8 @@ public enum ProviderParser {
 
     private static func parseGoogleModel(_ modelString: String) -> LanguageModel? {
         switch modelString.lowercased() {
+        case "gemini-3.5-flash", "gemini35flash", "gemini3.5flash", "gemini-35-flash":
+            .google(.gemini35Flash)
         case "gemini-3-flash", "gemini-3-flash-preview", "gemini3flash", "gemini-3flash":
             .google(.gemini3Flash)
         case "gemini-2.5-pro", "gemini25pro", "gemini2.5pro":
@@ -263,7 +265,7 @@ public enum ProviderParser {
         case "gemini":
             .google(.gemini3Flash)
         default:
-            nil
+            .google(.custom(modelString))
         }
     }
 

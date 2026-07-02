@@ -6,8 +6,8 @@ enum MCPContentBridge {
     static func summary(for content: MCP.Tool.Content) -> String {
         switch content {
         case let .text(text):
-            return text
-        case let .image(data, mimeType, _):
+            return text.text
+        case let .image(data, mimeType, _, _):
             return "[Image: \(mimeType), size: \(data.count) bytes]"
         case let .resource(resource, _, _):
             if let text = resource.text {
@@ -22,7 +22,7 @@ enum MCPContentBridge {
                 return "[Resource Link: \(uri), type: \(mimeType)]"
             }
             return "[Resource Link: \(uri)]"
-        case let .audio(data, mimeType):
+        case let .audio(data, mimeType, _, _):
             return "[Audio: \(mimeType), size: \(data.count) bytes]"
         }
     }
@@ -30,8 +30,8 @@ enum MCPContentBridge {
     static func convert(_ content: MCP.Tool.Content) -> AnyAgentToolValue {
         switch content {
         case let .text(text):
-            return AnyAgentToolValue(string: text)
-        case let .image(data, mimeType, _):
+            return AnyAgentToolValue(string: text.text)
+        case let .image(data, mimeType, _, _):
             return AnyAgentToolValue(object: [
                 "type": AnyAgentToolValue(string: "image"),
                 "mimeType": AnyAgentToolValue(string: mimeType),
@@ -52,7 +52,7 @@ enum MCPContentBridge {
                 mimeType: mimeType,
                 annotations: annotations,
             ))
-        case let .audio(data, mimeType):
+        case let .audio(data, mimeType, _, _):
             return AnyAgentToolValue(object: [
                 "type": AnyAgentToolValue(string: "audio"),
                 "mimeType": AnyAgentToolValue(string: mimeType),

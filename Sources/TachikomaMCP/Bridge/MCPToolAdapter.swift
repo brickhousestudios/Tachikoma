@@ -186,7 +186,7 @@ public enum MCPToolAdapter {
         if response.isError {
             let errorMessage = response.content.compactMap { content -> String? in
                 if case let .text(text) = content {
-                    return text
+                    return text.text
                 }
                 return nil
             }.joined(separator: "\n")

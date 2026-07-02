@@ -115,7 +115,7 @@ extension ToolResponse {
         if isError {
             let errorMessage = content.compactMap { content -> String? in
                 if case let .text(text) = content {
-                    return text
+                    return text.text
                 }
                 return nil
             }.joined(separator: "\n")
@@ -138,7 +138,7 @@ extension ToolResponse {
         if isError {
             let errorMessage = content.compactMap { content -> String? in
                 if case let .text(text) = content {
-                    return text
+                    return text.text
                 }
                 return nil
             }.joined(separator: "\n")

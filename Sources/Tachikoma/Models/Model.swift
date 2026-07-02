@@ -243,22 +243,57 @@ public enum LanguageModel: Sendable, CustomStringConvertible, Hashable {
         }
     }
 
-    public enum Google: String, Sendable, Hashable, CaseIterable {
+    public enum Google: Sendable, Hashable, CaseIterable {
         // NOTE: As of 2025-12-17, ListModels exposes Gemini 3 Flash as `gemini-3-flash-preview` on v1beta.
         // We keep the user-facing identifier as `gemini-3-flash` and map it to the preview model id for API calls.
-        case gemini3Flash = "gemini-3-flash-preview"
-        case gemini25Pro = "gemini-2.5-pro"
-        case gemini25Flash = "gemini-2.5-flash"
-        case gemini25FlashLite = "gemini-2.5-flash-lite"
+        case gemini3Flash
+        case gemini35Flash
+        case gemini25Pro
+        case gemini25Flash
+        case gemini25FlashLite
+        case custom(String)
 
-        public var apiModelId: String { self.rawValue }
+        public static var allCases: [Google] {
+            [
+                .gemini3Flash,
+                .gemini35Flash,
+                .gemini25Pro,
+                .gemini25Flash,
+                .gemini25FlashLite,
+            ]
+        }
+
+        public var apiModelId: String {
+            switch self {
+            case .gemini3Flash:
+                "gemini-3-flash-preview"
+            case .gemini35Flash:
+                "gemini-3.5-flash"
+            case .gemini25Pro:
+                "gemini-2.5-pro"
+            case .gemini25Flash:
+                "gemini-2.5-flash"
+            case .gemini25FlashLite:
+                "gemini-2.5-flash-lite"
+            case let .custom(modelId):
+                modelId
+            }
+        }
 
         public var userFacingModelId: String {
             switch self {
             case .gemini3Flash:
                 "gemini-3-flash"
-            default:
-                self.rawValue
+            case .gemini35Flash:
+                "gemini-3.5-flash"
+            case .gemini25Pro:
+                "gemini-2.5-pro"
+            case .gemini25Flash:
+                "gemini-2.5-flash"
+            case .gemini25FlashLite:
+                "gemini-2.5-flash-lite"
+            case let .custom(modelId):
+                modelId
             }
         }
 
@@ -267,7 +302,7 @@ public enum LanguageModel: Sendable, CustomStringConvertible, Hashable {
 
         public var supportsAudioInput: Bool {
             switch self {
-            case .gemini3Flash, .gemini25Pro, .gemini25Flash:
+            case .gemini3Flash, .gemini35Flash, .gemini25Pro, .gemini25Flash, .custom:
                 true
             case .gemini25FlashLite:
                 false
@@ -278,7 +313,7 @@ public enum LanguageModel: Sendable, CustomStringConvertible, Hashable {
 
         public var contextLength: Int {
             switch self {
-            case .gemini3Flash, .gemini25Pro, .gemini25Flash:
+            case .gemini3Flash, .gemini35Flash, .gemini25Pro, .gemini25Flash, .custom:
                 1_048_576
             case .gemini25FlashLite:
                 524_288
@@ -1243,6 +1278,13 @@ extension LanguageModel {
 
         // MARK: Google models
 
+        if
+            dashed.contains("gemini-3.5-flash") || dotted.contains("gemini-3-5-flash") || compact
+                .contains("gemini35flash")
+        {
+            return .google(.gemini35Flash)
+        }
+
         if dashed.contains("gemini-3-flash") || compact.contains("gemini3flash") {
             return .google(.gemini3Flash)
         }
@@ -1275,6 +1317,10 @@ extension LanguageModel {
 
         if canonicalForms.contains(where: { genericGeminiIdentifiers.contains($0) }) {
             return .google(.gemini3Flash)
+        }
+
+        if dashed.hasPrefix("gemini-") || dashed.hasPrefix("google-") {
+            return .google(.custom(modelString))
         }
 
         // MARK: Grok models

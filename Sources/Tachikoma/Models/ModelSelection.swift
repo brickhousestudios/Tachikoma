@@ -161,6 +161,8 @@ public struct ModelSelector {
 
     private static func parseGoogleModel(_ input: String) -> Model.Google? {
         switch input {
+        case "gemini-3.5-flash", "gemini35flash", "gemini3.5flash", "gemini-35-flash":
+            .gemini35Flash
         case "gemini-3-flash", "gemini-3-flash-preview", "gemini3flash", "gemini-3flash":
             .gemini3Flash
         case "gemini-2.5-pro", "gemini25pro", "gemini2.5pro":
@@ -174,7 +176,11 @@ public struct ModelSelector {
         case "google":
             .gemini25Pro
         default:
-            nil
+            if input.hasPrefix("gemini-") || input.hasPrefix("google-") {
+                .custom(input)
+            } else {
+                nil
+            }
         }
     }
 

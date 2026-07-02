@@ -195,7 +195,7 @@ public final class ModelCapabilityRegistry: @unchecked Sendable {
         case let .anthropic(submodel):
             "anthropic:\(submodel.modelId)"
         case let .google(submodel):
-            "google:\(submodel.rawValue)"
+            "google:\(submodel.userFacingModelId)"
         case let .mistral(submodel):
             "mistral:\(submodel.rawValue)"
         case let .groq(submodel):
